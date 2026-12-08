@@ -1,7 +1,11 @@
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { FourPointStar } from './CelestialBackground'
+
+interface BirthdayCakeSectionProps {
+  statusBlowOut?: boolean
+}
 
 const CANDLES = [
   { id: 1, x: 96, height: 30 },
@@ -9,26 +13,36 @@ const CANDLES = [
   { id: 3, x: 144, height: 30 },
 ]
 
-export const BirthdayCakeSection: React.FC = () => {
+export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
+  statusBlowOut = false,
+}) => {
   const [lit, setLit] = useState(true)
   const [showSmoke, setShowSmoke] = useState(false)
 
-  const handleTapFlames = () => {
-    if (!lit) return
-    setLit(false)
-    setShowSmoke(true)
+  const handleTapFlames = useCallback(() => {
+    setLit((prev) => {
+      if (!prev) return prev
+      setShowSmoke(true)
 
-    confetti({
-      particleCount: 110,
-      spread: 85,
-      origin: { y: 0.62 },
-      colors: ['#38BDF8', '#7DD3FC', '#E0F2FE', '#FFFFFF', '#CBD5E1'],
-      shapes: ['circle', 'square'],
-      ticks: 240,
+      confetti({
+        particleCount: 110,
+        spread: 85,
+        origin: { y: 0.62 },
+        colors: ['#38BDF8', '#7DD3FC', '#E0F2FE', '#FFFFFF', '#CBD5E1'],
+        shapes: ['circle', 'square'],
+        ticks: 240,
+      })
+
+      window.setTimeout(() => setShowSmoke(false), 2000)
+      return false
     })
+  }, [])
 
-    window.setTimeout(() => setShowSmoke(false), 2000)
-  }
+  useEffect(() => {
+    if (statusBlowOut) {
+      handleTapFlames()
+    }
+  }, [statusBlowOut, handleTapFlames])
 
   return (
     <section
@@ -39,15 +53,21 @@ export const BirthdayCakeSection: React.FC = () => {
       <FourPointStar className="absolute bottom-14 left-8 sm:left-24" size={18} delay={1.0} />
 
       <motion.div
-        initial={{ opacity: 0, y: 36, filter: 'blur(10px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.85, ease: 'easeOut' }}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
         className="mx-auto max-w-md"
       >
         <div className="liquid-glass-card relative overflow-hidden rounded-[2rem] px-6 py-10 text-center sm:px-8 sm:py-12">
           {/* Specular top glow */}
-          <div className="pointer-events-none absolute -top-20 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-sky-400/20 blur-3xl" />
+          <div
+            className="pointer-events-none absolute -top-20 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%)',
+            }}
+          />
 
           <span className="mb-2 inline-block text-[11px] font-semibold uppercase tracking-[0.26em] text-sky-300/90">
             ✦ MAKE A WISH ✦
@@ -71,7 +91,7 @@ export const BirthdayCakeSection: React.FC = () => {
             >
               <svg
                 viewBox="0 0 240 230"
-                className="mx-auto h-auto w-full drop-shadow-[0_14px_28px_rgba(2,6,23,0.7)]"
+                className="mx-auto h-auto w-full"
               >
                 <defs>
                   <linearGradient id="tierWhite" x1="0" y1="0" x2="1" y2="1">
@@ -224,9 +244,9 @@ export const BirthdayCakeSection: React.FC = () => {
             {!lit ? (
               <motion.div
                 key="wish-revealed"
-                initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.7 }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
                 className="mt-5"
               >
                 <p className="font-cormorant text-xl italic leading-relaxed text-sky-100 sm:text-2xl">

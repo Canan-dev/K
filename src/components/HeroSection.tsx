@@ -97,13 +97,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Hero Editorial Text Content */}
       <div className="relative z-10 flex h-[100dvh] w-full flex-col items-center justify-end px-5 pb-14 text-center sm:pb-20">
         <motion.div
-          initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
+          initial={{ opacity: 0, y: 26 }}
           animate={
             introDone
-              ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-              : { opacity: 0, y: 26, filter: 'blur(8px)' }
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 26 }
           }
-          transition={{ duration: 0.9, delay: 0.75, ease: 'easeOut' }}
+          transition={{ duration: 0.8, delay: 0.75, ease: 'easeOut' }}
           className="flex max-w-xl flex-col items-center"
         >
           <span className="liquid-glass-pill mb-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-200">

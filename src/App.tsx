@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { CelestialBackground } from './components/CelestialBackground'
 import { IntroCurtain } from './components/IntroCurtain'
@@ -9,10 +9,19 @@ import { EnvelopeSection } from './components/EnvelopeSection'
 import { MusicPill } from './components/MusicPill'
 
 export function App() {
+  const statusMode = useMemo(() => {
+    if (typeof window === 'undefined') return false
+    return new URLSearchParams(window.location.search).get('status') === 'true'
+  }, [])
+
   const [introDone, setIntroDone] = useState(false)
   const [audioStarted, setAudioStarted] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [statusCycleTick, setStatusCycleTick] = useState(0)
+  const [statusBlowOut, setStatusBlowOut] = useState(false)
+
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const statusTimersRef = useRef<number[]>([])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -29,20 +38,59 @@ export function App() {
     }
   }, [])
 
+  useEffect(() => {
+    return () => {
+      statusTimersRef.current.forEach((id) => window.clearTimeout(id))
+      statusTimersRef.current = []
+    }
+  }, [])
+
+  const startStatusSequence = useCallback(() => {
+    statusTimersRef.current.forEach((id) => window.clearTimeout(id))
+
+    const scrollToSection = (id: string) => {
+      const el = document.getElementById(id)
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 68
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
+      }
+    }
+
+    // 0s-5s: Intro montage; 5s-9s: Rising Hero showcase;
+    // 9s-17s: Polaroid Stack + auto-swipes;
+    // 17s-23s: Birthday Cake + auto-blowout;
+    // 23s-28s: Envelope section (strictly sealed)
+    const timers = [
+      window.setTimeout(() => scrollToSection('photos'), 9000),
+      window.setTimeout(() => setStatusCycleTick((t) => t + 1), 11500),
+      window.setTimeout(() => setStatusCycleTick((t) => t + 1), 14200),
+      window.setTimeout(() => scrollToSection('cake'), 17000),
+      window.setTimeout(() => setStatusBlowOut(true), 19200),
+      window.setTimeout(() => scrollToSection('note'), 23000),
+    ]
+
+    statusTimersRef.current = timers
+  }, [])
+
   // Synchronous play call inside user tap handler for iPhone Safari / iOS in-app browsers
   const handleBeginAudio = useCallback(() => {
     const audio = audioRef.current
-    if (!audio) return
-    audio.volume = 0.65
-    audio.loop = true
-    const playPromise = audio.play()
-    setAudioStarted(true)
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false))
+    if (audio) {
+      audio.volume = 0.65
+      audio.loop = true
+      const playPromise = audio.play()
+      setAudioStarted(true)
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false))
+      }
     }
-  }, [])
+
+    if (statusMode) {
+      startStatusSequence()
+    }
+  }, [statusMode, startStatusSequence])
 
   const handleToggleAudio = useCallback(() => {
     const audio = audioRef.current
@@ -85,6 +133,7 @@ export function App() {
           <IntroCurtain
             onBeginAudio={handleBeginAudio}
             onComplete={handleIntroComplete}
+            statusMode={statusMode}
           />
         )}
       </AnimatePresence>
@@ -102,9 +151,9 @@ export function App() {
           isPlaying={isPlaying}
           onToggleAudio={handleToggleAudio}
         />
-        <PolaroidStack />
-        <BirthdayCakeSection />
-        <EnvelopeSection />
+        <PolaroidStack statusCycleTick={statusCycleTick} />
+        <BirthdayCakeSection statusBlowOut={statusBlowOut} />
+        <EnvelopeSection statusMode={statusMode} />
       </main>
     </div>
   )

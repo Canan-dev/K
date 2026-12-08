@@ -5,6 +5,7 @@ import { FourPointStar } from './CelestialBackground'
 interface IntroCurtainProps {
   onBeginAudio: () => void
   onComplete: () => void
+  statusMode?: boolean
 }
 
 const MONTAGE_PHOTOS = ['/kayla1.jpg', '/kayla2.jpg', '/kayla3.jpg']
@@ -12,6 +13,7 @@ const MONTAGE_PHOTOS = ['/kayla1.jpg', '/kayla2.jpg', '/kayla3.jpg']
 export const IntroCurtain: React.FC<IntroCurtainProps> = ({
   onBeginAudio,
   onComplete,
+  statusMode = false,
 }) => {
   const [phase, setPhase] = useState<'awaiting' | 'montage'>('awaiting')
   const [photoIndex, setPhotoIndex] = useState(0)
@@ -25,31 +27,35 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
   useEffect(() => {
     if (phase !== 'montage') return
 
+    const photoIntervalMs = statusMode ? 1550 : 1700
+    const textDelayMs = statusMode ? 2200 : 2400
+    const completeDelayMs = statusMode ? 5000 : 5600
+
     const photoTimer = window.setInterval(() => {
       setPhotoIndex((prev) => (prev + 1) % MONTAGE_PHOTOS.length)
-    }, 1700)
+    }, photoIntervalMs)
 
     const textTimer = window.setTimeout(() => {
       setTextStep(1)
-    }, 2400)
+    }, textDelayMs)
 
     const completeTimer = window.setTimeout(() => {
       onComplete()
-    }, 5600)
+    }, completeDelayMs)
 
     return () => {
       window.clearInterval(photoTimer)
       window.clearTimeout(textTimer)
       window.clearTimeout(completeTimer)
     }
-  }, [phase, onComplete])
+  }, [phase, onComplete, statusMode])
 
   return (
     <motion.div
       key="intro-curtain"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: 'blur(16px)', scale: 1.04 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0, scale: 1.03 }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#050814] px-6 pt-safe pb-safe"
     >
       {/* Celestial radial glow */}
@@ -73,8 +79,8 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
             key="awaiting-tap"
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
+            exit={{ opacity: 0, scale: 0.94 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
             className="relative z-10 flex max-w-sm flex-col items-center text-center"
           >
             <div className="liquid-glass mb-6 flex h-16 w-16 items-center justify-center rounded-full">
@@ -95,15 +101,13 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
 
             {/* Glowing Tap to Begin button with pulsing sky-blue ring */}
             <div className="relative flex items-center justify-center">
-              <motion.span
-                className="pointer-events-none absolute -inset-2 rounded-full border border-sky-300/60"
-                animate={{ scale: [1, 1.18, 1], opacity: [0.7, 0, 0.7] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-              />
-              <motion.span
-                className="pointer-events-none absolute -inset-4 rounded-full bg-sky-400/20 blur-xl"
-                animate={{ opacity: [0.35, 0.75, 0.35] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              <span className="animate-pulse-ring pointer-events-none absolute -inset-2 rounded-full border border-sky-300/60" />
+              <span
+                className="pointer-events-none absolute -inset-5 rounded-full opacity-60"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 70%)',
+                }}
               />
               <motion.button
                 type="button"
@@ -126,27 +130,24 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
             className="relative z-10 flex w-full max-w-md flex-col items-center justify-center text-center"
           >
             {/* Floating Liquid Glass Photo Frame */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="liquid-glass-card relative mb-8 aspect-[3/4] w-[72vw] max-w-[290px] overflow-hidden rounded-[2rem] p-2.5"
-            >
+            <div className="liquid-glass-card animate-float-gentle relative mb-8 aspect-[3/4] w-[72vw] max-w-[290px] overflow-hidden rounded-[2rem] p-2.5">
               <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] border border-white/25">
                 <AnimatePresence mode="sync">
                   <motion.img
                     key={MONTAGE_PHOTOS[photoIndex]}
                     src={MONTAGE_PHOTOS[photoIndex]}
                     alt={`Kayla celebration moment ${photoIndex + 1}`}
-                    initial={{ opacity: 0, scale: 1.08 }}
+                    initial={{ opacity: 0, scale: 1.06 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 1.0, ease: 'easeOut' }}
+                    transition={{ duration: 0.9, ease: 'easeOut' }}
+                    style={{ willChange: 'transform, opacity' }}
                     className="absolute inset-0 h-full w-full object-cover object-top"
                   />
                 </AnimatePresence>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050814]/65 via-transparent to-sky-300/10" />
               </div>
-            </motion.div>
+            </div>
 
             {/* Staggered poetic animated text */}
             <div className="min-h-[84px] px-2 flex items-center justify-center">
@@ -154,10 +155,10 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
                 {textStep === 0 ? (
                   <motion.p
                     key="poetic-1"
-                    initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
-                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                    exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
-                    transition={{ duration: 0.8 }}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.7 }}
                     className="font-cormorant text-2xl italic leading-snug text-sky-100 sm:text-3xl"
                   >
                     &ldquo;Today is all about celebrating someone truly special...&rdquo;
@@ -165,10 +166,10 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
                 ) : (
                   <motion.p
                     key="poetic-2"
-                    initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
-                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.85 }}
+                    transition={{ duration: 0.75 }}
                     className="font-cormorant text-xl italic leading-relaxed text-white sm:text-2xl"
                   >
                     Happy Birthday, <span className="text-sky-300">Kayla ✨</span> Wishing you

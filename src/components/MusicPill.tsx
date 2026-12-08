@@ -32,15 +32,16 @@ export const MusicPill: React.FC<MusicPillProps> = ({
         {[0, 1, 2, 3].map((bar) => (
           <motion.span
             key={bar}
-            className={`w-[2.5px] rounded-full ${
+            className={`h-full w-[2.5px] rounded-full ${
               isPlaying ? 'bg-sky-300 shadow-[0_0_6px_rgba(125,211,252,0.8)]' : 'bg-white/40'
             }`}
+            style={{ originY: 1, willChange: 'transform' }}
             animate={
               isPlaying
                 ? {
-                    height: ['25%', '100%', '40%', '85%', '25%'],
+                    scaleY: [0.25, 1, 0.4, 0.85, 0.25],
                   }
-                : { height: '28%' }
+                : { scaleY: 0.28 }
             }
             transition={
               isPlaying

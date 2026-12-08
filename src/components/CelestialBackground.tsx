@@ -11,12 +11,12 @@ interface Particle {
   driftX: number
 }
 
-const PARTICLES: Particle[] = Array.from({ length: 28 }, (_, i) => ({
+const PARTICLES: Particle[] = Array.from({ length: 16 }, (_, i) => ({
   id: i,
   left: `${(i * 37 + 11) % 96 + 2}%`,
   size: (i % 3) + 2,
-  duration: 9 + (i % 7) * 2.2,
-  delay: (i % 9) * 0.9,
+  duration: 10 + (i % 6) * 2.2,
+  delay: (i % 8) * 0.9,
   isSky: i % 2 === 0,
   driftX: ((i % 5) - 2) * 14,
 }))
@@ -128,49 +128,46 @@ export const CelestialButterfly: React.FC<{
 export const CelestialBackground: React.FC = () => {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Slow-breathing ambient celestial orbs */}
-      <motion.div
-        className="absolute -top-28 -left-24 h-80 w-80 rounded-full bg-sky-400/15 blur-[95px]"
-        animate={{ scale: [1, 1.18, 1], opacity: [0.35, 0.58, 0.35] }}
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+      {/* Radial-gradient ambient celestial orbs (zero CSS blur filter for 60fps on iOS) */}
+      <div
+        className="animate-float-gentle absolute -top-32 -left-28 h-[420px] w-[420px] rounded-full opacity-55"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.06) 45%, rgba(5, 8, 20, 0) 72%)',
+        }}
       />
-      <motion.div
-        className="absolute top-[38%] -right-28 h-96 w-96 rounded-full bg-sky-300/12 blur-[110px]"
-        animate={{ scale: [1.1, 0.92, 1.1], opacity: [0.25, 0.5, 0.25] }}
-        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+      <div
+        className="absolute top-[32%] -right-32 h-[460px] w-[460px] rounded-full opacity-50"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(125, 211, 252, 0.18) 0%, rgba(125, 211, 252, 0.05) 45%, rgba(5, 8, 20, 0) 72%)',
+        }}
       />
-      <motion.div
-        className="absolute bottom-[-8%] left-[12%] h-72 w-72 rounded-full bg-white/10 blur-[90px]"
-        animate={{ scale: [0.95, 1.15, 0.95], opacity: [0.2, 0.42, 0.2] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
+      <div
+        className="absolute bottom-[-12%] left-[8%] h-[380px] w-[380px] rounded-full opacity-45"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(186, 230, 253, 0.04) 45%, rgba(5, 8, 20, 0) 72%)',
+        }}
       />
 
-      {/* Rising starlight dust particles */}
+      {/* GPU-composited rising starlight dust particles */}
       {PARTICLES.map((p) => (
-        <motion.span
+        <span
           key={p.id}
-          className="absolute rounded-full"
-          style={{
-            left: p.left,
-            bottom: '-6%',
-            width: p.size,
-            height: p.size,
-            backgroundColor: p.isSky ? '#7DD3FC' : '#FFFFFF',
-            boxShadow: p.isSky
-              ? '0 0 8px 1px rgba(56, 189, 248, 0.75)'
-              : '0 0 8px 1px rgba(255, 255, 255, 0.85)',
-          }}
-          animate={{
-            y: [0, -1100],
-            x: [0, p.driftX, 0],
-            opacity: [0, 0.85, 0.65, 0],
-          }}
-          transition={{
-            duration: p.duration,
-            repeat: Infinity,
-            delay: p.delay,
-            ease: 'linear',
-          }}
+          className="animate-float-particle absolute rounded-full"
+          style={
+            {
+              left: p.left,
+              bottom: '-6%',
+              width: p.size,
+              height: p.size,
+              backgroundColor: p.isSky ? '#7DD3FC' : '#FFFFFF',
+              '--duration': `${p.duration}s`,
+              '--delay': `${p.delay}s`,
+              '--drift-x': `${p.driftX}px`,
+            } as React.CSSProperties
+          }
         />
       ))}
     </div>

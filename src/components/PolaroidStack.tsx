@@ -1,6 +1,10 @@
-import React, { useState } from 'react'
-import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { motion, type PanInfo } from 'framer-motion'
 import { CelestialButterfly, FourPointStar } from './CelestialBackground'
+
+interface PolaroidStackProps {
+  statusCycleTick?: number
+}
 
 interface PhotoCard {
   id: number
@@ -31,14 +35,12 @@ const PHOTOS: PhotoCard[] = [
 ]
 
 const GiftBoxDecor: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <motion.svg
+  <svg
     width="42"
     height="42"
     viewBox="0 0 48 48"
     fill="none"
-    className={`pointer-events-none select-none ${className}`}
-    animate={{ y: [0, -9, 0], rotate: [-4, 4, -4] }}
-    transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+    className={`animate-float-gentle pointer-events-none select-none ${className}`}
   >
     {/* Box body */}
     <rect
@@ -71,26 +73,55 @@ const GiftBoxDecor: React.FC<{ className?: string }> = ({ className = '' }) => (
       stroke="#FFFFFF"
       strokeWidth="1.1"
     />
-  </motion.svg>
+  </svg>
 )
 
-export const PolaroidStack: React.FC = () => {
+export const PolaroidStack: React.FC<PolaroidStackProps> = ({
+  statusCycleTick = 0,
+}) => {
   const [order, setOrder] = useState<number[]>([0, 1, 2])
+  const didDragRef = useRef(false)
 
-  const cycleNext = () => {
+  const cycleNext = useCallback(() => {
     setOrder((prev) => {
       const [first, ...rest] = prev
       return [...rest, first]
     })
+  }, [])
+
+  useEffect(() => {
+    if (statusCycleTick > 0) {
+      cycleNext()
+    }
+  }, [statusCycleTick, cycleNext])
+
+  const handleDragStart = () => {
+    didDragRef.current = false
+  }
+
+  const handleDrag = (
+    _event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo
+  ) => {
+    if (Math.abs(info.offset.x) > 8) {
+      didDragRef.current = true
+    }
   }
 
   const handleDragEnd = (
     _event: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
-    if (Math.abs(info.offset.x) > 55 || Math.abs(info.velocity.x) > 300) {
+    if (Math.abs(info.offset.x) > 45 || Math.abs(info.velocity.x) > 250) {
       cycleNext()
     }
+  }
+
+  const handleCardTap = () => {
+    if (!didDragRef.current) {
+      cycleNext()
+    }
+    didDragRef.current = false
   }
 
   return (
@@ -112,10 +143,10 @@ export const PolaroidStack: React.FC = () => {
       <FourPointStar className="absolute bottom-20 right-1/4" size={18} delay={1.1} />
 
       <motion.div
-        initial={{ opacity: 0, y: 36, filter: 'blur(10px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.85, ease: 'easeOut' }}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
         className="mx-auto flex max-w-md flex-col items-center text-center"
       >
         <span className="mb-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-sky-300/90">
@@ -129,90 +160,77 @@ export const PolaroidStack: React.FC = () => {
         </p>
 
         {/* Interactive Polaroid Stack */}
-        <motion.div
-          animate={{ y: [0, -7, 0] }}
-          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative mt-10 h-[430px] w-[78vw] max-w-[310px] sm:h-[460px]"
-        >
-          <AnimatePresence initial={false}>
-            {order.map((photoIdx, stackPos) => {
-              const photo = PHOTOS[photoIdx]
-              const isTop = stackPos === 0
-              const offsetY = stackPos * 10
-              const scale = 1 - stackPos * 0.055
-              const rotate = isTop ? 0 : photo.tilt * (stackPos === 1 ? 1 : -1.2)
+        <div className="relative mt-10 h-[430px] w-[78vw] max-w-[310px] sm:h-[460px]">
+          {order.map((photoIdx, stackPos) => {
+            const photo = PHOTOS[photoIdx]
+            const isTop = stackPos === 0
+            const offsetY = stackPos * 10
+            const scale = 1 - stackPos * 0.055
+            const rotate = isTop ? 0 : photo.tilt * (stackPos === 1 ? 1 : -1.2)
 
-              return (
-                <motion.div
-                  key={photo.id}
-                  style={{
-                    zIndex: PHOTOS.length - stackPos,
-                    originX: 0.5,
-                    originY: 0.5,
-                  }}
-                  initial={{
-                    scale: 0.9,
-                    opacity: 0,
-                    y: 28,
-                  }}
-                  animate={{
-                    scale,
-                    opacity: 1 - stackPos * 0.14,
-                    y: offsetY,
-                    x: 0,
-                    rotate,
-                  }}
-                  exit={{
-                    x: 260,
-                    opacity: 0,
-                    rotate: 14,
-                    scale: 0.9,
-                    transition: { duration: 0.35 },
-                  }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 260,
-                    damping: 24,
-                  }}
-                  drag={isTop ? 'x' : false}
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.65}
-                  onDragEnd={isTop ? handleDragEnd : undefined}
-                  onClick={isTop ? cycleNext : undefined}
-                  whileTap={isTop ? { scale: 0.98 } : undefined}
-                  className={`liquid-glass-card absolute inset-0 flex flex-col rounded-[1.75rem] p-3 pb-5 ${
-                    isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+            return (
+              <motion.div
+                key={photo.id}
+                style={{
+                  zIndex: PHOTOS.length - stackPos,
+                  originX: 0.5,
+                  originY: 0.5,
+                  touchAction: isTop ? 'pan-y' : 'auto',
+                  willChange: 'transform, opacity',
+                }}
+                initial={false}
+                animate={{
+                  scale,
+                  opacity: 1 - stackPos * 0.14,
+                  y: offsetY,
+                  x: 0,
+                  rotate,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 320,
+                  damping: 28,
+                  mass: 0.85,
+                }}
+                drag={isTop ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.45}
+                onDragStart={isTop ? handleDragStart : undefined}
+                onDrag={isTop ? handleDrag : undefined}
+                onDragEnd={isTop ? handleDragEnd : undefined}
+                onTap={isTop ? handleCardTap : undefined}
+                whileTap={isTop ? { scale: 0.975 } : undefined}
+                className={`liquid-glass-card absolute inset-0 flex flex-col rounded-[1.75rem] p-3 pb-5 ${
+                  isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+                }`}
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900">
+                  <img
+                    src={photo.src}
+                    alt={photo.caption}
+                    draggable={false}
+                    decoding="async"
+                    className="h-full w-full object-cover object-top select-none"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050814]/35 via-transparent to-white/5" />
+                </div>
+
+                <div
+                  className={`mt-3.5 flex items-center justify-between px-1.5 transition-opacity duration-200 ${
+                    isTop ? 'opacity-100' : 'opacity-0'
                   }`}
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900">
-                    <motion.img
-                      src={photo.src}
-                      alt={photo.caption}
-                      draggable={false}
-                      animate={isTop ? { scale: [1, 1.045, 1] } : { scale: 1 }}
-                      transition={{
-                        duration: 9,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                      className="h-full w-full object-cover object-top select-none"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050814]/35 via-transparent to-white/5" />
-                  </div>
-
-                  <div className="mt-3.5 flex items-center justify-between px-1.5">
-                    <span className="font-cormorant text-base italic text-sky-100 sm:text-lg">
-                      {photo.caption}
-                    </span>
-                    <span className="text-[11px] font-medium text-sky-300/80">
-                      0{photo.id}/03
-                    </span>
-                  </div>
-                </motion.div>
-              )
-            })}
-          </AnimatePresence>
-        </motion.div>
+                  <span className="font-cormorant text-base italic text-sky-100 sm:text-lg">
+                    {photo.caption}
+                  </span>
+                  <span className="text-[11px] font-medium text-sky-300/80">
+                    0{photo.id}/03
+                  </span>
+                </div>
+              </motion.div>
+            )
+          })}
+        </div>
 
         {/* Stack Indicator Dots */}
         <div className="mt-8 flex items-center gap-2.5">

@@ -1,7 +1,13 @@
 import React, { useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 
-export const EnvelopeSection: React.FC = () => {
+interface EnvelopeSectionProps {
+  statusMode?: boolean
+}
+
+export const EnvelopeSection: React.FC<EnvelopeSectionProps> = ({
+  statusMode = false,
+}) => {
   const [isOpen, setIsOpen] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
 
@@ -19,18 +25,17 @@ export const EnvelopeSection: React.FC = () => {
       ref={sectionRef}
       className="relative z-10 min-h-[100dvh] w-full overflow-hidden bg-[#050814] px-5 py-24 sm:py-32"
     >
-      {/* Full-bleed Celestial Art Backdrop with Parallax + Weightless Idle Floating */}
+      {/* Full-bleed Celestial Art Backdrop with Scroll Parallax */}
       <motion.div
-        style={{ y: artY }}
+        style={{ y: artY, willChange: 'transform' }}
         className="pointer-events-none absolute -inset-y-16 inset-x-0 overflow-hidden"
         aria-hidden="true"
       >
-        <motion.img
+        <img
           src="/celestial-art.png"
           alt=""
-          animate={{ y: [0, -10, 0], scale: [1.03, 1.06, 1.03] }}
-          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          className="h-full w-full object-cover object-top"
+          decoding="async"
+          className="h-full w-full scale-[1.03] object-cover object-top"
         />
       </motion.div>
 
@@ -49,10 +54,10 @@ export const EnvelopeSection: React.FC = () => {
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 36, filter: 'blur(10px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.85, ease: 'easeOut' }}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
         className="relative z-10 mx-auto flex max-w-md flex-col items-center text-center"
       >
         <span className="mb-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-sky-300/95">
@@ -69,7 +74,9 @@ export const EnvelopeSection: React.FC = () => {
               <motion.button
                 key="closed-envelope"
                 type="button"
-                onClick={() => setIsOpen(true)}
+                onClick={() => {
+                  if (!statusMode) setIsOpen(true)
+                }}
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{
@@ -101,15 +108,11 @@ export const EnvelopeSection: React.FC = () => {
 
                 {/* Glowing Star Wax Seal with Pulsing Ring (strictly no hearts) */}
                 <div className="relative flex items-center justify-center">
-                  <motion.span
-                    className="pointer-events-none absolute -inset-3 rounded-full border border-sky-300/55"
-                    animate={{ scale: [1, 1.25, 1], opacity: [0.75, 0, 0.75] }}
-                    transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-                  />
+                  <span className="animate-pulse-ring pointer-events-none absolute -inset-3 rounded-full border border-sky-300/55" />
                   <motion.div
-                    animate={{ scale: [1, 1.07, 1] }}
+                    animate={{ scale: [1, 1.06, 1] }}
                     transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-                    className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/50 bg-gradient-to-br from-sky-200/40 via-sky-400/35 to-slate-200/25 shadow-[0_0_28px_rgba(56,189,248,0.55)] backdrop-blur-xl"
+                    className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/50 bg-gradient-to-br from-sky-200/40 via-sky-400/35 to-slate-200/25 shadow-[0_0_24px_rgba(56,189,248,0.5)]"
                   >
                     <span className="text-2xl text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]">
                       ✦

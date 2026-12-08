@@ -33,71 +33,121 @@
   font-family: var(--font-cormorant);
 }
 
-/* iOS Liquid Glass Surfaces with explicit -webkit-backdrop-filter for iPhone Safari & in-app browsers */
+/* iOS Liquid Glass Surfaces tuned for smooth 60fps compositing on iPhone Safari */
 .liquid-glass {
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.14) 0%,
     rgba(125, 211, 252, 0.08) 50%,
-    rgba(10, 18, 40, 0.45) 100%
+    rgba(10, 18, 40, 0.62) 100%
   );
-  backdrop-filter: blur(36px) saturate(180%);
-  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
     inset 0 -1px 0 0 rgba(125, 211, 252, 0.12),
-    0 20px 50px -12px rgba(2, 6, 23, 0.75),
-    0 0 30px -8px rgba(56, 189, 248, 0.2);
+    0 14px 32px -10px rgba(2, 6, 23, 0.72);
 }
 
 .liquid-glass-card {
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(56, 189, 248, 0.06) 45%,
-    rgba(5, 8, 20, 0.65) 100%
+    rgba(30, 48, 86, 0.88) 0%,
+    rgba(14, 26, 56, 0.92) 48%,
+    rgba(6, 11, 28, 0.96) 100%
   );
-  backdrop-filter: blur(40px) saturate(190%);
-  -webkit-backdrop-filter: blur(40px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.32),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.3),
     inset 0 0 24px 0 rgba(125, 211, 252, 0.08),
-    0 28px 70px -15px rgba(0, 0, 0, 0.82),
-    0 0 40px -12px rgba(56, 189, 248, 0.25);
+    0 18px 40px -12px rgba(0, 0, 0, 0.78),
+    0 0 28px -10px rgba(56, 189, 248, 0.22);
 }
 
 .liquid-glass-pill {
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.18) 0%,
-    rgba(125, 211, 252, 0.12) 55%,
-    rgba(15, 23, 42, 0.55) 100%
+    rgba(125, 211, 252, 0.14) 55%,
+    rgba(15, 23, 42, 0.72) 100%
   );
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
-    0 12px 32px -6px rgba(2, 6, 23, 0.7),
-    0 0 24px -4px rgba(56, 189, 248, 0.35);
+    0 10px 24px -6px rgba(2, 6, 23, 0.68),
+    0 0 20px -4px rgba(56, 189, 248, 0.32);
 }
 
 .liquid-glass-letter {
   background: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(186, 230, 253, 0.09) 40%,
-    rgba(8, 15, 35, 0.72) 100%
+    rgba(24, 40, 74, 0.84) 0%,
+    rgba(14, 26, 56, 0.88) 45%,
+    rgba(8, 15, 35, 0.93) 100%
   );
-  backdrop-filter: blur(42px) saturate(185%);
-  -webkit-backdrop-filter: blur(42px) saturate(185%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.4),
-    0 24px 60px -12px rgba(0, 0, 0, 0.85),
-    0 0 36px -10px rgba(125, 211, 252, 0.25);
+    0 20px 48px -12px rgba(0, 0, 0, 0.82),
+    0 0 30px -10px rgba(125, 211, 252, 0.25);
+}
+
+/* GPU-composited ambient animations to keep main thread free on mobile */
+@keyframes float-particle {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 0px), -105vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes pulse-ring {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+.animate-float-particle {
+  animation: float-particle var(--duration, 12s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 /* Safe area padding for iPhone notch / Dynamic Island */
